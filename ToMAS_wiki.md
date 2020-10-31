@@ -236,24 +236,9 @@ editor에서 이미지를 앨범에서 불러와 넣을 때, Html코드 `<img sr
 
 </details>
 
-
-### 3. 댓글 쓰기 기능을 제공
-
-<details>
-
-<summary>기술 자세히</summary>
-
-<div markdown="1">
-
----  
-
-</div>
-
-</details>
-
   
 
-### 4. 수정, 삭제 기능을 제공
+### 3. 수정, 삭제 기능을 제공
 
 
 <details>
@@ -351,7 +336,8 @@ delete_button.setOnClickListener(new View.OnClickListener() {
 <summary>기술 자세히</summary>
 
 <div markdown="1">
-![market_firestore](https://github.com/rlarla915/readme_sample/blob/main/market_firestore.PNG)
+
+![market_firestore](https://github.com/osamhack2020/app_ToMAS_9797/blob/master/images/market_firestore.PNG)
 
 데이터베이스를 분리하고 각 부대에 대한 path를 구해 데이터베이스에 접근했습니다. path를 구하는 방법은 아래와 같습니다.
 [소속tree 클릭하는 이미지 넣기]
@@ -504,8 +490,6 @@ mainActivity.db.collection("user").document(mainActivity.getUid()).collection("b
 
 
 ### 1. 부대 단위로 데이터베이스 분리
-<details>
-
 
 <details>
 
@@ -513,7 +497,7 @@ mainActivity.db.collection("user").document(mainActivity.getUid()).collection("b
 
 <div markdown="1">
 
-![enter image description here](https://github.com/rlarla915/readme_sample/blob/main/group_firestore.png)
+![enter image description here](https://github.com/osamhack2020/app_ToMAS_9797/blob/master/images/group_firestore.png)
 
 마찬가지로 RecylcerTreeView를 사용해 소속 부대를 변경할 수 있게 했습니다.
 
@@ -668,7 +652,6 @@ customView를 통해 문항 추가 기능을 구현했습니다. 오른쪽 아�
 
 마찬가지로 customView를 이용해 표현했습니다.
 
-[firestore 사진 추가]
 불러오는 정보의 데이터 구조는 다음과 같습니다.
 
 ![firestore 구조](https://github.com/rlarla915/readme_sample/blob/main/survey_firestore.png)
