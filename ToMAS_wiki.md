@@ -717,3 +717,243 @@ type이 2인 경우(주관식)
 </div>
 
 </details>
+
+## 5) 기타
+
+### 1. 로그인
+
+<details>
+
+<summary>기술자세히</summary>
+
+<div markdown="1">
+
+
+```java
+LoginActivity.java
+
+    private boolean isValidEmail() {  
+    if (email.isEmpty()) {  
+        // 이메일 공백  
+  Toast.makeText(LoginActivity.this,"이메일 칸을 기입해주세요", Toast.LENGTH_SHORT).show();  
+ return false;  } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {  
+        // 이메일 형식 불일치  
+  Toast.makeText(LoginActivity.this,"이메일 형식을 따라야 합니다.", Toast.LENGTH_SHORT).show();  
+ return false;  } else {  
+        return true;  
+  }  
+}
+
+private boolean isValidPasswd() {  
+    if (password.isEmpty()) {  
+        // 비밀번호 공백  
+  Toast.makeText(LoginActivity.this,"비밀번호 칸을 기입해주세요 ", Toast.LENGTH_SHORT).show();  
+ return false;  } else if (!PASSWORD_PATTERN.matcher(password).matches()) {  
+        // 비밀번호 형식 불일치  
+  Toast.makeText(LoginActivity.this,"비밀번호는 6자이상 16자리이하 입니다. ", Toast.LENGTH_SHORT).show();  
+ return false;  } else {  
+        return true;  
+  }  
+}
+```
+
+LoginActivity에있는 이 isValidEmail 함수와 isValidPasswd 함수를 통해
+이메일과 비밀번호의 유효성 검사를 1차적으로 합니다.
+
+```java
+private void loginUser(String email, String password)  
+{  
+    customProgressDialog.show(); //로딩창  
+  firebaseAuth.signInWithEmailAndPassword(email, password)  
+            .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {  
+                @Override  
+  public void onComplete(@NonNull Task<AuthResult> task) {  
+                    if (task.isSuccessful()) {  
+                        // 로그인 성공  
+  //Toast.makeText(loginactivity.this, R.string.success_login, Toast.LENGTH_SHORT).show();  
+  
+  
+  if(firebaseAuth.getCurrentUser().isEmailVerified()) {  
+                            customProgressDialog.dismiss();  
+  Intent intent = new Intent(LoginActivity.this, MainActivity.class);  
+  // activiy 스택 삭제  
+  intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);  
+  intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);  
+  startActivity(intent);  
+  
+  }  
+                        else{  
+                            customProgressDialog.dismiss();  
+  Intent intent = new Intent(LoginActivity.this, EmailVerify.class);  
+  
+  startActivity(intent);  
+  
+  
+  }  
+                    } else {  
+                        // 로그인 실패  
+  Toast.makeText(LoginActivity.this, R.string.failed_login, Toast.LENGTH_SHORT).show();  
+  customProgressDialog.dismiss();  
+  }  
+                }  
+            });  
+}
+```
+1차 유효성 검사를 통과하면 상기의 loginUser함수를 호출합니다.
+loginUser 함수는 2가지의 부분으로 나누어져 있습니다.
+
+ 1. FireAuth 를 통해 아이디와 비밀번호를 확인하여 문제가 있는지 확인하고,없다면
+    현재 이 애플리케이션에 login한 사용자가 누구인지 식별하는데 도움을 줄 수 있도록 
+    로그인을 하는 부분
+
+ 2. login을 한 사용자가 이메일 인증을 받았는지 확인하여 안 받았다면 받을 수 있는 화면으로 이동하고, 받았다면 바로 MainActivity로 전환하는 부분
+ 
+이 2가지 부분을 통해 사용자에게 알맞는 다음 화면을 제공합니다. 
+ 
+
+---
+</div>
+
+</details>
+
+### 2. 회원가입
+
+<details>
+
+<summary>접기/펼치기 버튼</summary>
+
+<div markdown="1">
+
+FireStore을 이용해 유저들의 정보를 저장하고 FireAuth를 이용해 이메일인증 메일을 보내어
+확인을 받습니다. 이메일 인증이 안되어 있다면 회원가입을 하였더라도 
+서비스의 이용이 불가능 함으로 회원가입 직후 이메일 인증을 받습니다.
+
+[실제 앱 화면 넣기]
+  <details>
+
+<summary>기술 자세히 내용</summary>
+
+<div markdown="1">
+
+```java
+SignUpActivity.java
+
+private void createUser(String email, String password) {  
+    customProgressDialog.show();  
+  firebaseAuth.createUserWithEmailAndPassword(email, password)  
+            .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {  
+                @Override  
+  public void onComplete(@NonNull Task<AuthResult> task) {  
+                    if (task.isSuccessful()) {  
+                        // 회원가입 성공  
+  updateuser();  
+  customProgressDialog.dismiss();  
+  Intent intent=new Intent(SignUpActivity.this, EmailVerify.class);  
+  startActivity(intent);  
+  Toast.makeText(SignUpActivity.this, R.string.success_signup, Toast.LENGTH_SHORT).show();  
+  
+  } else {  
+                        // 회원가입 실패  
+  Toast.makeText(SignUpActivity.this, "중복된 아이디 입니다.", Toast.LENGTH_SHORT).show();  
+  customProgressDialog.dismiss();  
+  }  
+                }  
+            });  
+  
+}
+```
+로그인 기능과 같이 1차 유효성 검사를 마치고 나서 상기의 createUser함수를 호출합니다.
+만약 1차 유효성검사를 통과했지만 아이디가 생성이 되지 않는 다면 중복 아이디로 간주하고 사용자에게 Toast 메세지를 띄워 줍니다. 
+
+무사히 아이디가 생성되면 updateuser 함수를 호출합니다.
+```java
+SignUpActivity.java
+
+private void updateuser(){  
+    FirebaseFirestore db = FirebaseFirestore.getInstance();  
+  EditText edit_phone = findViewById(R.id.edit_phone);  
+  EditText edit_name = findViewById(R.id.edit_name);  
+  EditText et_email = findViewById(R.id.et_email);  
+  EditText et_password = findViewById(R.id.et_password);  
+  EditText edit_belong = findViewById(R.id.edit_belong);  
+  EditText edit_class = findViewById(R.id.edit_class);  
+  EditText edit_armynumber = findViewById(R.id.edit_armynumber);  
+  EditText edit_birth = findViewById(R.id.edit_birth);  
+  String phone = edit_phone.getText().toString();  
+  String name = edit_name.getText().toString();  
+  String email = et_email.getText().toString();  
+  String password = et_password.getText().toString();  
+  String armyclass = edit_class.getText().toString();  
+  String armynumber = edit_armynumber.getText().toString();  
+  String birth = edit_birth.getText().toString();  
+  
+  Map<String, Object> upload = new HashMap<>();  
+  upload.put("이름",name);  
+  upload.put("소속",belong_path);  
+  upload.put("권한","사용자");  
+  upload.put("군번",armynumber);  
+  upload.put("계급",armyclass);  
+  upload.put("point",0);  
+  upload.put("phonenumber",phone);  
+  upload.put("password",password);  
+  upload.put("email",email);  
+  upload.put("birth",birth);  
+  
+  //사용자이름, 시간 등등 추가해야 함.  
+  
+  String tmp_path_list[] = belong_path.split("/");  
+  String tmp_path = belong_path.substring(0, belong_path.length() - tmp_path_list[tmp_path_list.length - 1].length());  
+  tmp_path += "부대원";  
+  Map<String, Object> belong_upload = new HashMap<>();  
+  belong_upload.put("name", name);  
+  db.collection(tmp_path).document(firebaseAuth.getCurrentUser().getUid()).set(belong_upload);  
+  
+  db.collection("user").document(firebaseAuth.getCurrentUser().getUid())  
+            .set(upload)  
+            .addOnSuccessListener(new OnSuccessListener<Void>() {  
+                @Override  
+  public void onSuccess(Void aVoid) {  
+                    Log.d("AAA", "DocumentSnapshot successfully written!");  
+  }  
+            })  
+            .addOnFailureListener(new OnFailureListener() {  
+                @Override  
+  public void onFailure(@NonNull Exception e) {  
+                    Log.w("AAA", "Error writing document", e);  
+  }  
+            });  
+  
+  
+}
+```
+HashMap upload를 생성하여 입력 받은 정보들을 집어넣은 다음
+Firestore의 user컬렉션에 저장합니다. 입력받지 않는 정보인 point는 0으로 설정하고
+입력 받은 소속을 파싱하여 그 소속의 부대원으로 추가합니다.
+
+이렇게 update함수 까지 호출한 다음 이메일 인증 액티비티로 전환합니다. 
+```java
+
+EmailVerify.java
+
+firebaseAuth.getCurrentUser().sendEmailVerification()
+```
+이메일 인증 액티비티에서 "전송하기"버튼을 누르면 상기의 함수가 호출됩니다.
+회원가입시 입력했던 이메일로 인증이메일이 전송되어
+[이메일사진]
+인증하기 버튼을 누르면 인증이 완료됩니다.
+
+
+```java
+EmailVerify.java
+
+firebaseAuth.getCurrentUser().isEmailVerified()
+```
+
+인증완료후 회원가입버튼을 누르면 위의 함수를 이용하여 
+현재 로그인된 아이디가 인증 여부를 체크하여
+MainActivity로 이동하거나 사용자에게 Toast 메세지를 띄워줍니다.
+
+---
+</div>
+
+</details>
